@@ -6,7 +6,7 @@
     <title>For You ❤️</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
-        /* --- 1. ГЛОБАЛЬНЫЕ НАСТРОЙКИ --- */
+        /* --- ГЛОБАЛЬНЫЕ НАСТРОЙКИ --- */
         *, *::after, *::before { padding: 0; margin: 0; box-sizing: border-box; }
 
         :root {
@@ -32,7 +32,7 @@
             background-color: #010329;
         }
 
-        /* --- 2. ФОНОВЫЕ СЕРДЕЧКИ --- */
+        /* --- ФОНОВЫЕ СЕРДЕЧКИ --- */
         .rain-heart {
             position: fixed;
             top: -50px;
@@ -43,7 +43,7 @@
         }
         @keyframes rainFall { to { transform: translateY(110vh) rotate(360deg); } }
 
-        /* --- 3. КАРТОЧКИ --- */
+        /* --- КАРТОЧКИ --- */
         .card {
             background: rgba(255, 255, 255, 0.9);
             padding: 30px 20px;
@@ -91,20 +91,18 @@
             box-shadow: 0 5px 15px rgba(233, 30, 99, 0.3);
             -webkit-tap-highlight-color: transparent;
             position: relative; 
-            z-index: 2000; /* Чтобы кнопки нажимались */
+            z-index: 2000;
         }
         .btn:active { transform: scale(0.95); }
 
-        /* ИСПРАВЛЕННАЯ КНОПКА НЕ-А */
         #noBtn {
             background: linear-gradient(135deg, #ef9a9a, #e57373);
-            /* Убрали absolute из начального состояния, чтобы она стояла ровно */
-            transition: all 0.1s ease; /* Очень быстрая реакция */
+            transition: all 0.1s ease;
         }
 
         .hidden { display: none !important; opacity: 0; pointer-events: none; }
 
-        /* --- 4. ЦВЕТЫ (Финал) --- */
+        /* --- ЦВЕТЫ (Финал) --- */
         .flower {
             opacity: 0;
             position: relative;
@@ -200,7 +198,7 @@
 
     <div class="card hidden" id="step2">
         <div class="img-container">
-            <img src="https://media1.tenor.com/m/mPzPi3b108UAAAAC/anime-love.gif" alt="Вопрос">
+            <img src="https://media.tenor.com/WlJsOVX2lysAAAAi/cat-tongue-cat.gif" alt="Вопрос">
         </div>
         <h1>Ты будешь моей валентинкой?</h1>
         <div style="height: 100px; display: flex; justify-content: center; align-items: center; gap: 20px;">
@@ -228,7 +226,6 @@
 
     <div class="flower hidden" id="flowerContainer">
         <div class="glow"></div>
-        
         <div class="f-wrapper">
             <div class="flower__line"></div>
             <div class="f">
@@ -242,7 +239,6 @@
                 <div class="flower__leaf flower__leaf--8 flower__fall-down--yellow"></div>
             </div>
         </div>
-
         <div class="f-wrapper f-wrapper--2">
             <div class="flower__line"></div>
             <div class="f">
@@ -256,7 +252,6 @@
                 <div class="flower__leaf flower__leaf--8 flower__fall-down--pink"></div>
             </div>
         </div>
-
         <div class="f-wrapper f-wrapper--3">
             <div class="flower__line"></div>
             <div class="f">
@@ -276,7 +271,6 @@
     <script>
         let noBtnScale = 1;
 
-        // --- ФОНОВЫЕ СЕРДЕЧКИ ---
         function startRain() {
             setInterval(() => {
                 const heart = document.createElement('div');
@@ -291,7 +285,6 @@
         }
         startRain();
 
-        // --- ПЕРЕКЛЮЧЕНИЕ ШАГОВ ---
         function nextStep(step) {
             document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
             const next = document.getElementById('step' + step);
@@ -300,48 +293,33 @@
                 next.style.opacity = 1;
             }
             if(step === 2) {
-                // Ждем пока карточка появится, потом вешаем слушатель
                 setTimeout(initNoBtn, 100);
             }
         }
 
-        // --- БЕГАЮЩАЯ КНОПКА (ОТЛАЖЕНО) ---
         function initNoBtn() {
             const btn = document.getElementById('noBtn');
-            
             const move = (e) => {
-                // Если это тач-событие, предотвращаем клик
                 if(e.type === 'touchstart') e.preventDefault();
-
                 const winW = window.innerWidth;
                 const winH = window.innerHeight;
                 const btnW = btn.offsetWidth;
                 const btnH = btn.offsetHeight;
-                const safe = 20; // Отступ от края
-
-                // Случайные координаты
+                const safe = 20;
                 let x = Math.random() * (winW - btnW - safe * 2) + safe;
                 let y = Math.random() * (winH - btnH - safe * 2) + safe;
-
-                // ВАЖНО: Переключаем в fixed при первом движении
                 btn.style.position = 'fixed';
                 btn.style.left = x + 'px';
                 btn.style.top = y + 'px';
-                
-                // Уменьшение
                 noBtnScale -= 0.1;
                 btn.style.transform = `scale(${noBtnScale})`;
-                
                 if(noBtnScale < 0.1) btn.style.display = 'none';
             };
-
-            // Вешаем обработчики
             btn.addEventListener('mouseover', move);
             btn.addEventListener('touchstart', move, {passive: false});
-            btn.addEventListener('click', move); // На всякий случай
+            btn.addEventListener('click', move);
         }
 
-        // --- ФИНАЛ ---
         function growFlowers() {
             document.getElementById('step4').classList.add('hidden');
             document.body.classList.add('night');
