@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For You ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- 1. ГЛОБАЛЬНЫЕ НАСТРОЙКИ --- */
+        *, *::after, *::before { padding: 0; margin: 0; box-sizing: border-box; }
+
+        :root {
+            --color-bg: linear-gradient(to top, #010329, #000005);
+            --color-glass: linear-gradient(to left, #142544, #1a9092);
+            --color-water: linear-gradient(to left, #142544, #1b6d6e);
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #ffebee;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            transition: background 2s ease-in-out;
+        }
+
+        body.night {
+            background-image: var(--color-bg);
+            background-color: #010329;
+        }
+
+        /* --- 2. ФОНОВЫЕ СЕРДЕЧКИ --- */
+        .rain-heart {
+            position: fixed;
+            top: -50px;
+            z-index: 1;
+            opacity: 0.7;
+            animation: rainFall linear forwards;
+            pointer-events: none;
+        }
+        @keyframes rainFall { to { transform: translateY(110vh) rotate(360deg); } }
+
+        /* --- 3. КАРТОЧКИ --- */
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px 20px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(233, 30, 99, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            text-align: center;
+            width: 85%;
+            max-width: 380px;
+            position: absolute;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        h1 { color: #d81b60; font-size: 1.7rem; margin-bottom: 10px; font-weight: 800; }
+        p { color: #880e4f; font-size: 1.1rem; margin-bottom: 25px; font-weight: 600; }
+
+        .img-container {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .img-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 15px;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1));
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ec407a, #c2185b);
+            color: white;
+            padding: 14px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 8px;
+            box-shadow: 0 5px 15px rgba(233, 30, 99, 0.3);
+            -webkit-tap-highlight-color: transparent;
+            position: relative; 
+            z-index: 2000; /* Чтобы кнопки нажимались */
+        }
+        .btn:active { transform: scale(0.95); }
+
+        /* ИСПРАВЛЕННАЯ КНОПКА НЕ-А */
+        #noBtn {
+            background: linear-gradient(135deg, #ef9a9a, #e57373);
+            /* Убрали absolute из начального состояния, чтобы она стояла ровно */
+            transition: all 0.1s ease; /* Очень быстрая реакция */
+        }
+
+        .hidden { display: none !important; opacity: 0; pointer-events: none; }
+
+        /* --- 4. ЦВЕТЫ (Финал) --- */
+        .flower {
+            opacity: 0;
+            position: relative;
+            transform: scale(0.8);
+            transition: opacity 2s ease 1s;
+            z-index: 10;
+        }
+        .flower.visible { opacity: 1; }
+
+        .flower__glass {
+            width: 20vmin; height: 30vmin;
+            background-image: var(--color-glass);
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+            opacity: 0.8; position: relative;
+        }
+        .flower__glass::after {
+            content: ''; position: absolute; bottom: 0; left: 0;
+            background-color: #182843; width: 100%; height: 2vmin;
+        }
+        .flower__glass::before {
+            content: ''; position: absolute; bottom: 0; left: 0;
+            background-image: var(--color-water); width: 100%; height: 15vmin;
+        }
+
+        .f-wrapper { position: absolute; left: 45%; bottom: 2vmin; }
+        .f-wrapper--2 { left: 50%; bottom: 5%; transform-origin: 10% left; transform: rotate(20deg); }
+        .f-wrapper--3 { left: 30%; bottom: 5%; transform-origin: 10% left; transform: rotate(-10deg); }
+
+        .flower__line {
+            width: 2vmin; height: 56vmin;
+            background-image: linear-gradient(to left top, #82fdff 20%, #142544, #104d4e);
+            border-radius: 4vmin;
+        }
+        .f-wrapper--2 .flower__line { height: 45vmin; }
+        .f-wrapper--3 .flower__line { height: 45vmin; }
+        
+        .f {
+            position: absolute; top: 1vmin; left: 50%;
+            transform: translateX(-50%) rotate(-10deg);
+            width: 2vmin; height: 2vmin;
+        }
+        .f-wrapper--2 .f { transform: translateX(-50%) rotate(20deg); }
+        .f-wrapper--3 .f { transform: translateX(-50%) rotate(-20deg); }
+
+        .flower__leaf {
+            position: absolute; left: 50%; bottom: 2vmin;
+            transform: translateX(-50%); width: 5vmin; height: 14vmin;
+            background-image: linear-gradient(to bottom, #ffa085, #fa7373, #1a233a 99%);
+            clip-path: ellipse(50% 50% at 50% 50%);
+            transform-origin: center bottom;
+            animation: open-flower 2s 1s backwards;
+        }
+        .f-wrapper--2 .flower__leaf { background-image: linear-gradient(to bottom, #ff43b6, #c22887, #1a233a 99%); }
+        .f-wrapper--3 .flower__leaf { background-image: linear-gradient(to bottom, #ad2be0, #712291, #1a233a 99%); }
+
+        .flower__leaf--1 { width: 10vmin; height: 12vmin; bottom: 3vmin; background-color: #e24f5f; background-image: none; animation: open-flower-middle 2s 1s backwards; }
+        .flower__leaf--2 { transform: translateX(-50%) rotate(-30deg); }
+        .flower__leaf--3 { transform: translateX(-50%) rotate(-50deg); }
+        .flower__leaf--4 { transform: translateX(-50%) rotate(-70deg); }
+        .flower__leaf--5 { transform: translateX(-50%) rotate(30deg); }
+        .flower__leaf--6 { transform: translateX(-50%) rotate(50deg); }
+        .flower__leaf--7 { transform: translateX(-50%) rotate(70deg); }
+        .flower__leaf--8 { width: 13vmin; height: 11vmin; bottom: 6vmin; left: -30%; background-image: linear-gradient(to left bottom, #ffa085, #eb8b8b, #492f2f 98%); transform: rotate(-80deg); animation: open-flower 2s 1s backwards; }
+
+        @keyframes open-flower { 0% { transform: translateX(-50%) rotate(0); } }
+        @keyframes open-flower-middle { 0% { opacity: 0; transform: translateX(-50%) scale(0); } }
+
+        @keyframes simple-fall-down {
+            to { transform: translateY(60vmin) rotate(180deg); opacity: 0; }
+        }
+
+        .flower__fall-down--yellow { animation: simple-fall-down 4s 2s linear forwards; }
+        .flower__fall-down--pink { animation: simple-fall-down 4s 2.5s linear forwards; }
+        .flower__fall-down--purple { animation: simple-fall-down 4s 3s linear forwards; }
+
+        .glow {
+            position: absolute; top: 50%; left: 50%;
+            width: 1px; height: 1px;
+            box-shadow: 0 0 40vmin 40vmin rgba(255, 255, 255, 0.1);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="step1">
+        <div class="img-container">
+            <img src="https://media1.tenor.com/m/mPzPi3b108UAAAAC/anime-love.gif" alt="Письмо">
+        </div>
+        <h1>У меня для тебя письмо...</h1>
+        <button class="btn" onclick="nextStep(2)">Открыть 💌</button>
+    </div>
+
+    <div class="card hidden" id="step2">
+        <div class="img-container">
+            <img src="https://media1.tenor.com/m/mPzPi3b108UAAAAC/anime-love.gif" alt="Вопрос">
+        </div>
+        <h1>Ты будешь моей валентинкой?</h1>
+        <div style="height: 100px; display: flex; justify-content: center; align-items: center; gap: 20px;">
+            <button class="btn" onclick="nextStep(3)">Да!</button>
+            <button class="btn" id="noBtn">Не-а</button>
+        </div>
+    </div>
+
+    <div class="card hidden" id="step3">
+        <div class="img-container">
+            <img src="https://media.tenor.com/HAU_nZjbw9gAAAAi/cat-dance.gif" alt="Радость">
+        </div>
+        <h1>Урааа! (≧◡≦) ♡</h1>
+        <button class="btn" onclick="nextStep(4)">Далее >></button>
+    </div>
+
+    <div class="card hidden" id="step4">
+        <div class="img-container">
+            <img src="https://media.tenor.com/cyoVM_hhBp0AAAAi/peach-and-goma.gif" alt="Любовь">
+        </div>
+        <h1>С Днём Святого Валентина!</h1>
+        <p>Я тебя люблю! ❤️</p>
+        <button class="btn" onclick="growFlowers()">Принять цветы 🌹</button>
+    </div>
+
+    <div class="flower hidden" id="flowerContainer">
+        <div class="glow"></div>
+        
+        <div class="f-wrapper">
+            <div class="flower__line"></div>
+            <div class="f">
+                <div class="flower__leaf flower__leaf--1"></div>
+                <div class="flower__leaf flower__leaf--2"></div>
+                <div class="flower__leaf flower__leaf--3"></div>
+                <div class="flower__leaf flower__leaf--4"></div>
+                <div class="flower__leaf flower__leaf--5"></div>
+                <div class="flower__leaf flower__leaf--6"></div>
+                <div class="flower__leaf flower__leaf--7"></div>
+                <div class="flower__leaf flower__leaf--8 flower__fall-down--yellow"></div>
+            </div>
+        </div>
+
+        <div class="f-wrapper f-wrapper--2">
+            <div class="flower__line"></div>
+            <div class="f">
+                <div class="flower__leaf flower__leaf--1"></div>
+                <div class="flower__leaf flower__leaf--2"></div>
+                <div class="flower__leaf flower__leaf--3"></div>
+                <div class="flower__leaf flower__leaf--4"></div>
+                <div class="flower__leaf flower__leaf--5"></div>
+                <div class="flower__leaf flower__leaf--6"></div>
+                <div class="flower__leaf flower__leaf--7"></div>
+                <div class="flower__leaf flower__leaf--8 flower__fall-down--pink"></div>
+            </div>
+        </div>
+
+        <div class="f-wrapper f-wrapper--3">
+            <div class="flower__line"></div>
+            <div class="f">
+                <div class="flower__leaf flower__leaf--1"></div>
+                <div class="flower__leaf flower__leaf--2"></div>
+                <div class="flower__leaf flower__leaf--3"></div>
+                <div class="flower__leaf flower__leaf--4"></div>
+                <div class="flower__leaf flower__leaf--5"></div>
+                <div class="flower__leaf flower__leaf--6"></div>
+                <div class="flower__leaf flower__leaf--7"></div>
+                <div class="flower__leaf flower__leaf--8 flower__fall-down--purple"></div>
+            </div>
+        </div>
+        <div class="flower__glass"></div>
+    </div>
+
+    <script>
+        let noBtnScale = 1;
+
+        // --- ФОНОВЫЕ СЕРДЕЧКИ ---
+        function startRain() {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('rain-heart');
+                heart.innerHTML = Math.random() > 0.5 ? '💗' : '🌸';
+                heart.style.left = Math.random() * 95 + 'vw';
+                heart.style.animationDuration = Math.random() * 3 + 3 + 's'; 
+                heart.style.fontSize = Math.random() * 15 + 10 + 'px';
+                document.body.appendChild(heart);
+                setTimeout(() => { heart.remove(); }, 6000);
+            }, 300);
+        }
+        startRain();
+
+        // --- ПЕРЕКЛЮЧЕНИЕ ШАГОВ ---
+        function nextStep(step) {
+            document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+            const next = document.getElementById('step' + step);
+            if (next) {
+                next.classList.remove('hidden');
+                next.style.opacity = 1;
+            }
+            if(step === 2) {
+                // Ждем пока карточка появится, потом вешаем слушатель
+                setTimeout(initNoBtn, 100);
+            }
+        }
+
+        // --- БЕГАЮЩАЯ КНОПКА (ОТЛАЖЕНО) ---
+        function initNoBtn() {
+            const btn = document.getElementById('noBtn');
+            
+            const move = (e) => {
+                // Если это тач-событие, предотвращаем клик
+                if(e.type === 'touchstart') e.preventDefault();
+
+                const winW = window.innerWidth;
+                const winH = window.innerHeight;
+                const btnW = btn.offsetWidth;
+                const btnH = btn.offsetHeight;
+                const safe = 20; // Отступ от края
+
+                // Случайные координаты
+                let x = Math.random() * (winW - btnW - safe * 2) + safe;
+                let y = Math.random() * (winH - btnH - safe * 2) + safe;
+
+                // ВАЖНО: Переключаем в fixed при первом движении
+                btn.style.position = 'fixed';
+                btn.style.left = x + 'px';
+                btn.style.top = y + 'px';
+                
+                // Уменьшение
+                noBtnScale -= 0.1;
+                btn.style.transform = `scale(${noBtnScale})`;
+                
+                if(noBtnScale < 0.1) btn.style.display = 'none';
+            };
+
+            // Вешаем обработчики
+            btn.addEventListener('mouseover', move);
+            btn.addEventListener('touchstart', move, {passive: false});
+            btn.addEventListener('click', move); // На всякий случай
+        }
+
+        // --- ФИНАЛ ---
+        function growFlowers() {
+            document.getElementById('step4').classList.add('hidden');
+            document.body.classList.add('night');
+            const container = document.getElementById('flowerContainer');
+            container.classList.remove('hidden');
+            setTimeout(() => { container.classList.add('visible'); }, 100);
+        }
+    </script>
+</body>
+</html>
