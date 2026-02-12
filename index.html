@@ -271,6 +271,7 @@
     <script>
         let noBtnScale = 1;
 
+        // --- ФОНОВЫЕ СЕРДЕЧКИ ---
         function startRain() {
             setInterval(() => {
                 const heart = document.createElement('div');
@@ -285,6 +286,7 @@
         }
         startRain();
 
+        // --- ПЕРЕКЛЮЧЕНИЕ ШАГОВ ---
         function nextStep(step) {
             document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
             const next = document.getElementById('step' + step);
@@ -297,29 +299,53 @@
             }
         }
 
+        // --- УМНАЯ КНОПКА НЕ-А (ВЕРСИЯ "НИКУДА НЕ УБЕГУ") ---
         function initNoBtn() {
             const btn = document.getElementById('noBtn');
+            
             const move = (e) => {
                 if(e.type === 'touchstart') e.preventDefault();
+
+                // Размеры экрана и кнопки
                 const winW = window.innerWidth;
                 const winH = window.innerHeight;
                 const btnW = btn.offsetWidth;
                 const btnH = btn.offsetHeight;
-                const safe = 20;
-                let x = Math.random() * (winW - btnW - safe * 2) + safe;
-                let y = Math.random() * (winH - btnH - safe * 2) + safe;
+                
+                // Отступы от краев (побольше, чтобы не прилипала к рамкам телефона)
+                const safeMargin = 40; 
+
+                // Максимально возможные координаты
+                const maxX = winW - btnW - safeMargin;
+                const maxY = winH - btnH - safeMargin;
+
+                // Генерируем случайные координаты
+                let newX = Math.random() * maxX;
+                let newY = Math.random() * maxY;
+
+                // ЖЕСТКИЙ КОНТРОЛЬ: Если координата меньше отступа, ставим отступ
+                // Если больше максимума, ставим максимум.
+                newX = Math.max(safeMargin, Math.min(newX, maxX));
+                newY = Math.max(safeMargin, Math.min(newY, maxY));
+
                 btn.style.position = 'fixed';
-                btn.style.left = x + 'px';
-                btn.style.top = y + 'px';
-                noBtnScale -= 0.1;
+                btn.style.left = newX + 'px';
+                btn.style.top = newY + 'px';
+                
+                // Уменьшаем медленнее (было 0.1, стало 0.05)
+                noBtnScale -= 0.05;
                 btn.style.transform = `scale(${noBtnScale})`;
+                
+                // Исчезает только когда совсем микроскопическая
                 if(noBtnScale < 0.1) btn.style.display = 'none';
             };
+
             btn.addEventListener('mouseover', move);
             btn.addEventListener('touchstart', move, {passive: false});
             btn.addEventListener('click', move);
         }
 
+        // --- ФИНАЛ ---
         function growFlowers() {
             document.getElementById('step4').classList.add('hidden');
             document.body.classList.add('night');
